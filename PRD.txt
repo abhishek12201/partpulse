@@ -1,0 +1,521 @@
+# PartPulse
+## Product Requirements Document (PRD)
+
+**Tagline:** Detect the failure pattern before it becomes a fleet-wide problem.
+
+**Hackathon:** Atlassian Codegeist 2026  
+**Category:** Specialized Industries  
+**Platform:** Atlassian Forge  
+**Primary users:** Automotive supplier quality engineers, manufacturing quality managers and engineering operations teams.
+
+---
+
+# 1. Product Vision
+
+PartPulse is an automotive supplier and component failure intelligence platform built inside Atlassian.
+
+It identifies potentially systemic quality problems hidden across separate Jira incidents, connects related failures through supplier, component, manufacturing batch and vehicle variant information, presents the evidence behind each detected pattern, and helps teams initiate containment investigations.
+
+A single component failure may be an isolated incident. Several failures involving the same supplier and manufacturing batch may indicate a much larger problem.
+
+PartPulse helps teams notice that pattern before it spreads.
+
+**Core product promise:** Turn disconnected quality incidents into evidence-backed engineering investigations.
+
+PartPulse must not claim that correlation proves causation. It identifies suspicious patterns and gives engineers the evidence required to investigate them.
+
+# 2. The Problem
+
+Automotive engineering and manufacturing teams manage quality incidents across different projects, Jira issues, teams and documentation.
+
+Important information is fragmented:
+
+- A brake sensor failure is reported in one project.
+- A similar failure is reported by another vehicle programme.
+- A supplier notice mentions a manufacturing batch.
+- An engineering team records a related component issue.
+- Nobody has a consolidated view of the potential common cause.
+
+Existing issue trackers record individual problems, but identifying a cross-project supplier or batch-level pattern often requires manual investigation.
+
+This creates four problems:
+
+1. **Delayed detection:** Repeated failures are noticed too late.
+2. **Fragmented evidence:** Engineers must manually inspect multiple issues and documents.
+3. **Unclear impact:** Teams struggle to identify potentially affected components, batches and vehicle variants.
+4. **Slow containment:** Once a pattern is suspected, coordinating an investigation and corrective actions takes time.
+
+# 3. Target Users
+
+### Primary: Supplier Quality Engineer
+
+Needs to identify recurring supplier-related failures, investigate evidence and coordinate containment.
+
+### Secondary: Manufacturing Quality Manager
+
+Needs visibility into high-risk supplier and component patterns across projects.
+
+### Secondary: Engineering Operations Manager
+
+Needs a consolidated view of emerging quality signals, investigation status and unresolved risks.
+
+# 4. Core User Journey
+
+1. A quality engineer opens PartPulse from Jira.
+2. PartPulse analyses accessible quality-related Jira issues.
+3. The dashboard displays detected failure patterns, severity and investigation status.
+4. The engineer opens a signal cluster.
+5. PartPulse explains why the incidents were grouped together and shows the supporting records.
+6. The engineer reviews potentially affected components, manufacturing batches and vehicle variants.
+7. The engineer creates a linked containment investigation in Jira.
+8. The investigation can be tracked from PartPulse.
+9. The engineer can generate a structured investigation report in Confluence.
+
+The experience must make the value obvious within the first 30 seconds.
+
+# 5. Product Requirements
+
+## Epic 1 — Quality Intelligence Dashboard
+
+**User story:** As a supplier quality engineer, I want a consolidated dashboard of emerging quality signals so that I can identify potentially systemic problems quickly.
+
+### Requirements
+
+- Display the total number of analysed incidents.
+- Display detected signal clusters.
+- Display high-priority unresolved signals.
+- Display affected suppliers and component families.
+- Display open investigations.
+- Provide a clear overview of risk distribution.
+- Allow users to filter by supplier, component, severity, status and date range.
+- Allow users to open any signal cluster directly from the dashboard.
+
+### Acceptance criteria
+
+- The dashboard displays real data from accessible Jira issues.
+- Every displayed signal can be opened.
+- Filters visibly update the displayed results.
+- Empty, loading and error states are designed and functional.
+- Summary metrics correspond to the underlying records.
+- The user can distinguish a detected signal from a confirmed quality defect.
+
+## Epic 2 — Failure Pattern Detection
+
+**User story:** As a quality engineer, I want PartPulse to identify repeated failures involving common suppliers, components or manufacturing batches so that I can investigate patterns that individual incident records might conceal.
+
+### Requirements
+
+PartPulse must analyse available incident information, including:
+
+- Supplier
+- Component or component family
+- Manufacturing batch or lot
+- Vehicle programme or variant
+- Failure description
+- Failure category
+- Severity
+- Incident date
+- Jira project and issue identifier
+
+The system must identify meaningful groups of related incidents.
+
+### Initial detection rules
+
+The first version must use transparent, explainable rules rather than pretending to have a trained predictive model.
+
+Examples:
+
+- Same supplier + same batch + same component.
+- Same supplier + same component + similar failure descriptions.
+- Repeated failure patterns across multiple vehicle variants.
+- Increasing frequency of similar failures over a recent period.
+
+Each detected cluster must include:
+
+- Cluster title.
+- Risk level.
+- Number of related incidents.
+- Supplier and component information.
+- Potentially affected batches and variants.
+- Detection explanation.
+- Supporting Jira records.
+- Recommended next action.
+
+### Acceptance criteria
+
+- Three or more matching incidents can form a detectable cluster.
+- A cluster explains which attributes caused the records to be grouped.
+- Users can inspect the underlying Jira issues.
+- Unrelated incidents are not silently presented as confirmed matches.
+- The same dataset produces consistent results.
+- Adding or modifying an incident and rerunning analysis can change the resulting signals.
+- The UI communicates that a signal is an investigation lead, not proof of causation.
+
+## Epic 3 — Signal Investigation and Evidence Explorer
+
+**User story:** As an engineer, I want to inspect the evidence behind a detected signal so that I can decide whether it requires investigation.
+
+### Requirements
+
+The signal detail screen must display:
+
+1. Signal overview and risk level.
+2. Why the signal was detected.
+3. Related Jira incidents.
+4. Shared supplier, component and batch attributes.
+5. Potentially affected vehicle programmes or variants.
+6. A chronological incident timeline.
+7. Recommended investigation steps.
+
+Every piece of evidence must be traceable to its source.
+
+Where accessible and feasible, relevant Confluence technical bulletins or quality documents may be included as supporting evidence. This is secondary to reliable Jira evidence.
+
+### Acceptance criteria
+
+- Selecting an incident opens its Jira record.
+- The screen clearly identifies shared attributes.
+- The timeline is ordered by incident date.
+- Missing information is explicitly labelled as unavailable.
+- Recommendations are presented as suggestions, not established facts.
+- The engineer can move from signal discovery to containment without losing context.
+
+## Epic 4 — Containment Investigation Workflow
+
+**User story:** As a supplier quality engineer, I want to create a linked investigation from a detected signal so that the team can act on a potential systemic issue.
+
+### Requirements
+
+- Provide a prominent "Create Investigation" action.
+- Prepopulate the investigation with the signal summary.
+- Include linked source incidents.
+- Include supplier, component and batch information when available.
+- Allow the user to review and edit the investigation details before creation.
+- Create a Jira issue using the configured issue type.
+- Link the investigation to the source incidents.
+- Display the resulting Jira issue and its status in PartPulse.
+
+### Acceptance criteria
+
+- The user must explicitly confirm before a Jira issue is created.
+- The created issue contains the relevant evidence and context.
+- Source issues are linked where supported.
+- Failed creation displays an actionable error.
+- Repeated clicks must not accidentally create duplicate investigations.
+- The created investigation is visible from its original signal cluster.
+
+## Epic 5 — Engineering Investigation Report
+
+**User story:** As a quality manager, I want to generate a structured investigation report so that I can communicate the evidence and next steps to stakeholders.
+
+### Requirements
+
+Generate a Confluence report containing:
+
+- Investigation summary.
+- Detected signal and risk level.
+- Supplier, component and batch information.
+- Related Jira incidents.
+- Timeline of reported failures.
+- Potentially affected vehicle variants.
+- Detection explanation.
+- Recommended containment actions.
+- Links to source Jira records.
+- Clear distinction between observed facts and hypotheses.
+
+### Acceptance criteria
+
+- The user can preview the report before publishing.
+- The report is created in an accessible Confluence space.
+- Source links are preserved.
+- The report does not describe a suspected cause as a proven cause.
+- If Confluence access is unavailable, the core Jira workflow still works.
+
+# 6. First-Run Experience and Data Setup
+
+PartPulse must not open to an empty dashboard without guidance.
+
+On first launch:
+
+1. Explain what PartPulse does in one concise screen.
+2. Check whether the user has access to relevant Jira projects.
+3. Allow the user to select projects to analyse.
+4. Guide the user through mapping available Jira fields to PartPulse concepts:
+   - Supplier
+   - Component
+   - Batch or lot
+   - Vehicle programme or variant
+   - Failure description
+   - Severity
+   - Incident date
+5. Offer a clearly labelled sample dataset for evaluation.
+6. Run the first analysis and take the user to the dashboard.
+
+Sample data must be visibly identified as demonstration data. It must never be confused with the organisation's real incidents.
+
+# 7. Demo Dataset
+
+The product must include a reproducible demonstration scenario.
+
+Example incidents:
+
+| Issue | Component | Supplier | Batch | Variant |
+|---|---|---|---|---|
+| INC-101 | Brake sensor | Supplier A | B-204 | Model X |
+| INC-108 | Brake sensor | Supplier A | B-204 | Model Y |
+| INC-115 | Brake sensor | Supplier A | B-204 | Model X |
+| INC-121 | Brake sensor | Supplier B | B-301 | Model Z |
+
+Expected result:
+
+PartPulse identifies the first three records as a potentially related failure cluster because they share supplier, component and batch information.
+
+The fourth incident should not be included in that cluster merely because it involves the same component.
+
+The engineer should be able to inspect the three records, understand the matching evidence and create a containment investigation.
+
+The demonstration must be repeatable and must show that changing the underlying incident data can change the analysis.
+
+# 8. User Experience and Visual Design Requirements
+
+## Design direction
+
+The visual quality should feel like a premium product created by a highly experienced Google Android product design team, adapted for an enterprise desktop application embedded in Jira.
+
+Use Google Material 3 as a design philosophy, not as a literal copy of Google's products.
+
+The product should feel:
+
+- Precise.
+- Calm.
+- Modern.
+- Trustworthy.
+- Information-rich without being cluttered.
+- Highly responsive.
+- Carefully animated.
+- Consistent across every screen.
+
+Avoid the generic hackathon-dashboard look.
+
+## Visual principles
+
+### A. Strong visual hierarchy
+
+- Clear page titles and section headings.
+- Consistent typography scale.
+- Carefully controlled spacing.
+- Important information should be immediately recognisable.
+- Avoid excessive borders, cards and unnecessary containers.
+
+### B. Colour system
+
+Use a restrained, professional colour palette.
+
+Suggested direction:
+
+- Deep navy or charcoal for primary text and navigation.
+- Cool neutral surfaces for the main workspace.
+- A distinctive blue or teal accent for primary actions.
+- Amber for warnings.
+- Red for critical risk.
+- Green for resolved or healthy states.
+
+Risk colours must always be accompanied by text or icons. Never communicate severity using colour alone.
+
+### C. Typography
+
+Use a modern, highly readable sans-serif typeface.
+
+Typography must have a deliberate scale for:
+
+- Page titles.
+- Section headings.
+- Metric values.
+- Body text.
+- Metadata.
+- Tables and issue identifiers.
+
+Use tabular numerals for metrics and numerical comparisons where appropriate.
+
+### D. Layout
+
+- Responsive desktop-first application.
+- Clear navigation.
+- Consistent content width and alignment.
+- Good use of whitespace.
+- Dense information must remain readable.
+- Tables should be easy to scan.
+- Avoid excessive dashboard cards.
+
+### E. Motion and interaction
+
+Use purposeful animations to make the product feel polished.
+
+Examples:
+
+- Smooth page and panel transitions.
+- Animated metric updates.
+- Subtle hover and press feedback.
+- Expandable evidence sections.
+- Animated filtering and loading states.
+- Timeline transitions.
+- Smooth dialog and drawer entry/exit.
+- Progress feedback during analysis.
+
+Animations must be fast, restrained and useful. No decorative animations that slow down the workflow.
+
+Respect reduced-motion accessibility preferences.
+
+### F. Micro-interactions
+
+Every meaningful interactive element should provide feedback:
+
+- Buttons show hover, pressed, disabled and loading states.
+- Filters visibly show their active state.
+- Successful actions provide confirmation.
+- Errors explain what happened and what the user can do.
+- Long-running analysis provides progress feedback.
+- Destructive or consequential actions require confirmation.
+
+### G. Accessibility
+
+- Keyboard-accessible navigation and controls.
+- Visible focus indicators.
+- Appropriate contrast.
+- Semantic headings and labels.
+- Accessible dialogs.
+- Screen-reader-friendly status messages.
+- Reduced-motion support.
+
+## UI quality bar
+
+Every screen must look complete, not like a wireframe.
+
+Do not use:
+
+- Emoji as interface icons.
+- Random gradients.
+- Excessive glassmorphism.
+- Generic AI-generated dashboard layouts.
+- Unnecessary animations.
+- Inconsistent border radii.
+- Arbitrary spacing values.
+- Placeholder buttons that do nothing.
+- Fake charts or fabricated live metrics.
+
+Use a coherent icon system and consistent design tokens.
+
+# 9. Required Screens
+
+1. **Onboarding and Configuration**
+   - Project selection.
+   - Field mapping.
+   - Sample dataset option.
+   - Initial analysis.
+
+2. **Quality Intelligence Dashboard**
+   - Summary metrics.
+   - Detected signals.
+   - Risk distribution.
+   - Filters.
+   - Recent investigations.
+
+3. **Signal Detail**
+   - Signal explanation.
+   - Risk level.
+   - Related incidents.
+   - Evidence explorer.
+   - Affected batches and variants.
+   - Timeline.
+   - Create Investigation action.
+
+4. **Investigation Detail**
+   - Linked signal.
+   - Source incidents.
+   - Jira investigation issue.
+   - Status.
+   - Relevant actions.
+
+5. **Report Preview**
+   - Structured investigation report.
+   - Source references.
+   - Publish action.
+
+6. **Settings**
+   - Project selection.
+   - Field mappings.
+   - Analysis configuration.
+   - Sample-data controls.
+
+# 10. What We Are Building for the Hackathon
+
+The MVP must include:
+
+1. A polished first-run experience and field configuration.
+2. Jira incident retrieval from selected projects.
+3. A reproducible sample dataset.
+4. Explainable supplier/component/batch pattern detection.
+5. A professional quality intelligence dashboard.
+6. A detailed signal and evidence explorer.
+7. Creation of linked Jira containment investigations.
+8. A polished demonstration of the complete workflow.
+9. Robust loading, empty, success and error states.
+
+Confluence report generation is a target feature if the core Jira workflow is stable. It must not jeopardise the core product.
+
+# 11. What We Are Not Building
+
+For this deadline, do not build:
+
+- A complete automotive PLM system.
+- A replacement for Jira.
+- A full CAPA management platform.
+- A predictive machine-learning model.
+- A supplier portal.
+- A real-time manufacturing sensor integration.
+- A complex enterprise permissions administration system.
+- A generic chatbot.
+- A mobile application.
+- A large collection of unrelated dashboards.
+
+These features do not improve the core demonstration enough to justify their implementation cost.
+
+# 12. Product Success Criteria
+
+PartPulse is considered successful when:
+
+1. A judge can understand the problem and product within 30 seconds.
+2. The app can be installed and opened in Jira.
+3. The app can retrieve or load a reproducible dataset.
+4. The system detects the intended shared-batch failure pattern.
+5. The engineer can inspect the evidence behind the detection.
+6. The engineer can create a linked Jira investigation.
+7. The product looks and behaves like a coherent, professionally designed application.
+8. The demo works from a fresh installation without manual code changes.
+
+# 13. The Defining Demo Moment
+
+The most important moment in the presentation:
+
+A judge sees three separate Jira incidents. PartPulse brings them together, identifies their shared supplier and manufacturing batch, explains exactly why they are related, shows the potentially affected vehicle variants, and creates a linked containment investigation.
+
+The judge should understand immediately:
+
+**"These were separate incidents. This product helped the team recognise a possible systemic failure and act on it."**
+
+That is the product. Everything else supports that moment.
+
+# 14. Product Quality Standard
+
+Do not optimise for the number of features.
+
+Optimise for:
+
+- One complete end-to-end workflow.
+- Trustworthy and explainable results.
+- Excellent visual design.
+- Consistent interactions.
+- Reliable installation.
+- A convincing, reproducible demonstration.
+
+The finished application should look like a small but serious commercial product, not a collection of hackathon features.
